@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: product-catalog-deployment
+  namespace: ab-project
+  labels:
+    app: product-catalog
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: product-catalog
+
+  template:
+    metadata:
+      labels:
+        app: product-catalog
+
+    spec:
+      serviceAccountName: ab-project-sa
+
+      containers:
+        - name: product-catalog
+          image: venu8179/product-catalog:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8088
+              protocol: TCP
+
+          env:
+            - name: PRODUCT_CATALOG_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: PRODUCT_CATALOG_PORT
+
+            - name: OTEL_SERVICE_NAME
+              value: "product-catalog"
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

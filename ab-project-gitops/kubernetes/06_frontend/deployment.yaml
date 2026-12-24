@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: frontend-deployment
+  namespace: ab-project
+  labels:
+    app: frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: frontend
+
+  template:
+    metadata:
+      labels:
+        app: frontend
+
+    spec:
+      serviceAccountName: ab-project-sa
+
+      containers:
+        - name: frontend
+          image: venu8179/front-end:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: PORT
+
+            - name: AD_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: AD_ADDR
+
+            - name: PRODUCT_CATALOG_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: PRODUCT_CATALOG_ADDR
+
+            - name: RECOMMENDATION_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: RECOMMENDATION_ADDR
+
+            - name: ENV_PLATFORM
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: ENV_PLATFORM
+
+            - name: OTEL_SERVICE_NAME
+              value: "frontend"
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

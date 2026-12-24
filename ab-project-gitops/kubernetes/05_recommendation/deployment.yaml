@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: recommendation-deployment
+  namespace: ab-project
+  labels:
+    app: recommendationservice
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: recommendationservice
+
+  template:
+    metadata:
+      labels:
+        app: recommendationservice
+
+    spec:
+      serviceAccountName: ab-project-sa
+
+      containers:
+        - name: recommendationservice
+          image: venu8179/recommendation:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 1010
+              protocol: TCP
+
+          env:
+            - name: RECOMMENDATION_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: RECOMMENDATION_PORT
+
+            - name: PRODUCT_CATALOG_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: ab-project-config
+                  key: PRODUCT_CATALOG_ADDR
+
+            - name: OTEL_SERVICE_NAME
+              value: "recommendationservice"
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
