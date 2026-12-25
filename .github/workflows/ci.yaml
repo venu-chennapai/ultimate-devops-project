@@ -1,0 +1,32 @@
+name: Ultimate DevOps Project CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ab-project-application/**'
+      - '.github/workflows/ci.yaml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ab-project-application/**'
+      - '.github/workflows/ci.yaml'
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Display runner information
+        run: |
+          echo "GitHub Actions runner started"
+          echo "Building application services"
