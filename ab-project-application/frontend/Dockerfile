@@ -16,7 +16,6 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY ./pb ./pb
 COPY ./frontend .
-COPY ./.env ./.env
 
 RUN npm run grpc:generate
 RUN npm run build
